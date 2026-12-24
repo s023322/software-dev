@@ -1,6 +1,6 @@
 use egui::{FontData, FontDefinitions};
 
-use crate::canvas::canvas::Canvas;
+use crate::canvas::Canvas;
 
 /// We derive Deserialize/Serialize so we can persist app state on shutdown.
 #[derive(serde::Deserialize, serde::Serialize)]
@@ -42,7 +42,7 @@ impl SWApp {
         fonts
             .families
             .get_mut(&egui::FontFamily::Proportional)
-            .unwrap()
+            .expect("font failed to load")
             .insert(0, "karma".to_owned());
 
         cc.egui_ctx.set_fonts(fonts);
