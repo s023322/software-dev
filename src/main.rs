@@ -22,7 +22,7 @@ fn main() -> eframe::Result {
     eframe::run_native(
         "Software Dev",
         native_options,
-        Box::new(|cc| Ok(Box::new(software_dev::TemplateApp::new(cc)))),
+        Box::new(|cc| Ok(Box::new(software_dev::SWApp::new(cc)))),
     )
 }
 
@@ -52,7 +52,7 @@ fn main() {
             .start(
                 canvas,
                 web_options,
-                Box::new(|cc| Ok(Box::new(software_dev::TemplateApp::new(cc)))),
+                Box::new(|cc| Ok(Box::new(software_dev::SWApp::new(cc)))),
             )
             .await;
 
