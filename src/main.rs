@@ -19,6 +19,7 @@ fn main() -> eframe::Result {
             ),
         ..Default::default()
     };
+
     eframe::run_native(
         "Software Dev",
         native_options,

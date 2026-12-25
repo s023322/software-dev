@@ -13,6 +13,7 @@ targets = ["x86_64-unknown-linux-gnu", "wasm32-unknown-unknown"]
 
 [dependencies]
 egui = "0.38.0"
+egui_extras = { version = "0.38.1", features = ["svg"] }
 eframe = { version = "0.38.0", default-features = false, features = [
     "accesskit",
     "wayland",

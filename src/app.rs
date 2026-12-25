@@ -1,4 +1,4 @@
-use egui::{FontData, FontDefinitions};
+use egui::{Color32, FontData, FontDefinitions, Visuals};
 
 use crate::canvas::Canvas;
 
@@ -6,11 +6,6 @@ use crate::canvas::Canvas;
 #[derive(serde::Deserialize, serde::Serialize)]
 #[serde(default)] // if we add new fields, give them default values when deserializing old state
 pub struct SWApp {
-    // Example stuff:
-    label: String,
-
-    #[serde(skip)] // This how you opt-out of serialization of a field
-    value: f32,
     #[serde(skip)]
     canvas: Canvas,
 }
@@ -18,10 +13,7 @@ pub struct SWApp {
 impl Default for SWApp {
     fn default() -> Self {
         Self {
-            // Example stuff:
-            label: "Hello World!".to_owned(),
             canvas: Canvas::default(),
-            value: 2.7,
         }
     }
 }
@@ -31,6 +23,8 @@ impl SWApp {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
         // This is also where you can customize the look and feel of egui using
         // `cc.egui_ctx.set_visuals` and `cc.egui_ctx.set_fonts`.
+
+        egui_extras::install_image_loaders(&cc.egui_ctx);
 
         let mut fonts = FontDefinitions::default();
         fonts.font_data.insert(
@@ -46,6 +40,28 @@ impl SWApp {
             .insert(0, "karma".to_owned());
 
         cc.egui_ctx.set_fonts(fonts);
+
+        let mut visuals = Visuals::dark();
+        visuals.override_text_color = Some(Color32::from_rgb(226, 240, 240));
+        visuals.window_fill = Color32::from_rgb(10, 23, 22);
+        visuals.panel_fill = Color32::from_rgb(10, 23, 22);
+
+        // Resting state
+        visuals.widgets.inactive.bg_fill = Color32::from_rgb(23, 51, 49);
+        visuals.widgets.inactive.weak_bg_fill = Color32::from_rgb(23, 51, 49);
+        visuals.widgets.inactive.bg_stroke.color = Color32::TRANSPARENT;
+
+        // Hover state
+        visuals.widgets.hovered.bg_fill = Color32::from_rgb(37, 84, 81);
+        visuals.widgets.hovered.weak_bg_fill = Color32::from_rgb(37, 84, 81);
+        visuals.widgets.hovered.bg_stroke.color = Color32::from_rgb(37, 84, 81);
+
+        // Pressed / active state
+        visuals.widgets.active.bg_fill = Color32::from_rgb(31, 71, 68);
+        visuals.widgets.active.weak_bg_fill = Color32::from_rgb(31, 71, 68);
+        visuals.widgets.active.bg_stroke.color = Color32::from_rgb(31, 71, 68);
+
+        cc.egui_ctx.set_visuals(visuals);
 
         // Load previous app state (if any).
         // Note that you must enable the `persistence` feature for this to work.
@@ -65,6 +81,8 @@ impl eframe::App for SWApp {
 
     /// Called each time the UI needs repainting, which may be many times per second.
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        self.canvas.handle_shortcuts(ui.ctx());
+
         egui::Panel::top("top_panel").show(ui, |ui| {
             egui::MenuBar::new().ui(ui, |ui| {
                 ui.menu_button("File", |ui| {
@@ -72,9 +90,7 @@ impl eframe::App for SWApp {
                         ui.send_viewport_cmd(egui::ViewportCommand::Close);
                     }
                 });
-                ui.add_space(16.0);
-
-                egui::widgets::global_theme_preference_buttons(ui);
+                self.canvas.ui_menu(ui);
             });
         });
 
