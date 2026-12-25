@@ -2,4 +2,5 @@
 
 mod app;
 pub mod canvas;
+mod icons;
 pub use app::SWApp;

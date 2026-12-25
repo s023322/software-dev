@@ -1,4 +1,4 @@
-use egui::{Color32, FontData, FontDefinitions, Visuals};
+use egui::{Color32, CornerRadius, FontData, FontDefinitions, Visuals};
 
 use crate::canvas::Canvas;
 
@@ -45,6 +45,7 @@ impl SWApp {
         visuals.override_text_color = Some(Color32::from_rgb(226, 240, 240));
         visuals.window_fill = Color32::from_rgb(10, 23, 22);
         visuals.panel_fill = Color32::from_rgb(10, 23, 22);
+        visuals.extreme_bg_color = Color32::from_rgb(10, 23, 22);
 
         // Resting state
         visuals.widgets.inactive.bg_fill = Color32::from_rgb(23, 51, 49);
@@ -60,6 +61,10 @@ impl SWApp {
         visuals.widgets.active.bg_fill = Color32::from_rgb(31, 71, 68);
         visuals.widgets.active.weak_bg_fill = Color32::from_rgb(31, 71, 68);
         visuals.widgets.active.bg_stroke.color = Color32::from_rgb(31, 71, 68);
+
+        visuals.widgets.inactive.corner_radius = CornerRadius::same(8);
+        visuals.widgets.hovered.corner_radius = CornerRadius::same(6);
+        visuals.widgets.active.corner_radius = CornerRadius::same(8);
 
         cc.egui_ctx.set_visuals(visuals);
 
@@ -94,8 +99,9 @@ impl eframe::App for SWApp {
             });
         });
 
+        self.canvas.ui_sidebar(ui);
+
         egui::CentralPanel::default().show(ui, |ui| {
-            self.canvas.ui_control(ui);
             self.canvas.ui_content(ui);
         });
     }

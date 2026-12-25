@@ -1,8 +1,10 @@
 mod renderer;
 mod state;
 
-use egui::{Button, Color32, Image, Response, Sense, Ui, include_image};
+use egui::{Align, Button, Layout, NumExt, Panel, Response, Sense, Ui, vec2};
 pub use state::CanvasState;
+
+use crate::icons::Icon;
 
 #[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
 #[cfg_attr(feature = "serde", serde(default))]
@@ -35,43 +37,33 @@ impl Canvas {
         });
     }
 
-    pub fn ui_control(&mut self, ui: &mut Ui) -> Response {
-        ui.horizontal(|ui| {
-            ui.add(&mut self.state.stroke);
-            ui.separator();
-            if ui
-                .add_enabled(
-                    self.state.can_undo(),
-                    Button::image(Image::new(include_image!("../../assets/icons/undo.svg"))),
-                )
-                .clicked()
-            {
-                self.state.undo();
-            }
-            if ui
-                .add_enabled(
-                    self.state.can_redo(),
-                    Button::image(Image::new(include_image!("../../assets/icons/redo.svg"))),
-                )
-                .clicked()
-            {
-                self.state.redo();
-            }
-            ui.separator();
-            if ui
-                .add_enabled(
-                    self.state.can_undo(),
-                    Button::image(
-                        Image::new(include_image!("../../assets/icons/trash-close.svg"))
-                            .tint(Color32::from_rgb(255, 0, 0)),
-                    ),
-                )
-                .clicked()
-            {
-                self.state.clear();
-            }
-        })
-        .response
+    pub fn ui_sidebar(&mut self, ui: &mut Ui) -> Response {
+        Panel::left("tools")
+            .show(ui, |ui| {
+                ui.add(Button::image(Icon::Pencil.img()).min_size([32.0, 32.0].into()));
+
+                ui.with_layout(Layout::bottom_up(Align::Min), |ui| {
+                    if ui
+                        .add_enabled(
+                            self.state.can_undo(),
+                            Button::image(Icon::Undo.img()).min_size([32.0, 32.0].into()),
+                        )
+                        .clicked()
+                    {
+                        self.state.undo();
+                    }
+                    if ui
+                        .add_enabled(
+                            self.state.can_redo(),
+                            Button::image(Icon::Redo.img()).min_size([32.0, 32.0].into()),
+                        )
+                        .clicked()
+                    {
+                        self.state.redo();
+                    }
+                });
+            })
+            .response
     }
 
     pub fn ui_content(&mut self, ui: &mut Ui) -> Response {
