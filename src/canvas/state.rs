@@ -63,7 +63,7 @@ impl CanvasState {
                 stroke: self.stroke,
             });
         }
-        self.lines.last_mut().unwrap()
+        self.lines.last_mut().expect("failed to get last line")
     }
 
     pub fn push_point(&mut self, pos: Pos2) -> bool {

@@ -4,7 +4,7 @@ pub enum Icon {
     Pencil,
     Undo,
     Redo,
-    Clear,
+    Eraser,
 }
 
 impl Icon {
@@ -13,7 +13,7 @@ impl Icon {
             Self::Pencil => include_image!("../assets/icons/pencil.svg"),
             Self::Undo => include_image!("../assets/icons/undo.svg"),
             Self::Redo => include_image!("../assets/icons/redo.svg"),
-            Self::Clear => include_image!("../assets/icons/trash-close.svg"),
+            Self::Eraser => include_image!("../assets/icons/eraser.svg"),
         }
     }
 
