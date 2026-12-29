@@ -1,0 +1,4 @@
+- add pdf integration
+- add camera + scanning
+- add pdf sharing
+- add ai integration

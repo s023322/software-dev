@@ -1,6 +1,10 @@
 use super::state::CanvasState;
 use egui::{Painter, Pos2, Rect, emath};
 
+const SMOOTH_STEP_DISTANCE: f32 = 6.0;
+const SMOOTH_MIN_STEPS: f32 = 2.0;
+const SMOOTH_MAX_STEPS: f32 = 12.0;
+
 pub fn smooth_points(pts: &[Pos2]) -> Vec<Pos2> {
     if pts.len() < 3 {
         return pts.to_vec();
@@ -17,9 +21,11 @@ pub fn smooth_points(pts: &[Pos2]) -> Vec<Pos2> {
         let m1 = egui::pos2((p0.x + p1.x) * 0.5, (p0.y + p1.y) * 0.5);
         let m2 = egui::pos2((p1.x + p2.x) * 0.5, (p1.y + p2.y) * 0.5);
 
-        let screen_len = m1.distance(m2); // * zoom;
+        let screen_len = m1.distance(m2);
         #[expect(clippy::cast_possible_truncation)]
-        let steps = (screen_len / 6.0).round().clamp(2.0, 12.0) as usize;
+        let steps = (screen_len / SMOOTH_STEP_DISTANCE)
+            .round()
+            .clamp(SMOOTH_MIN_STEPS, SMOOTH_MAX_STEPS) as usize;
 
         for i in 0..steps {
             let t = i as f32 / steps as f32;
@@ -34,19 +40,18 @@ pub fn smooth_points(pts: &[Pos2]) -> Vec<Pos2> {
     out
 }
 
-pub fn viewport_transform(rect: Rect) -> emath::RectTransform {
+pub fn viewport_transform(rect: Rect, offset: egui::Vec2, zoom: f32) -> emath::RectTransform {
+    let scaled_size = rect.size() * zoom;
+    let min = egui::Pos2::ZERO + offset * zoom;
     emath::RectTransform::from_to(
-        Rect::from_min_size(Pos2::ZERO, rect.square_proportions()),
-        rect,
+        Rect::from_min_size(Pos2::ZERO, scaled_size),
+        Rect::from_min_size(min, scaled_size),
     )
 }
 
-pub fn paint(painter: &Painter, state: &CanvasState) {
-    let to_screen = viewport_transform(painter.clip_rect());
-
+pub fn paint(painter: &Painter, state: &CanvasState, to_screen: &emath::RectTransform) {
     let shapes = state
-        .lines
-        .iter()
+        .all_lines()
         .filter(|line| line.points.len() >= 2)
         .map(|line| {
             let points: Vec<Pos2> = line.points.iter().map(|p| to_screen * *p).collect();

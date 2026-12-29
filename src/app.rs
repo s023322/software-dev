@@ -16,9 +16,6 @@ pub struct SWApp {
 impl SWApp {
     /// Called once before the first frame.
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
-        // This is also where you can customize the look and feel of egui using
-        // `cc.egui_ctx.set_visuals` and `cc.egui_ctx.set_fonts`.
-
         egui_extras::install_image_loaders(&cc.egui_ctx);
 
         let mut fonts = FontDefinitions::default();
@@ -57,7 +54,6 @@ impl SWApp {
         let palette = Palette::from_theme(true);
         apply_design(&cc.egui_ctx, palette);
 
-        // Load previous app state (if any).
         if let Some(storage) = cc.storage {
             eframe::get_value(storage, eframe::APP_KEY).unwrap_or_default()
         } else {
